@@ -11,6 +11,6 @@ export function trainDepartureTimestamp(train:string,tourDate:string){
  return Date.UTC(year,month-1,day,hour-9,minute);
 }
 
-export function canRestoreSession(input:{sessionId?:string;visitorId?:string;expectedVisitorId:string;status?:string;tourDate?:string;departureAt?:number;today:string;now:number;routeId?:string}){
- return Boolean(input.sessionId&&uuidPattern.test(input.sessionId)&&input.visitorId===input.expectedVisitorId&&input.status==='active'&&input.tourDate===input.today&&input.routeId&&Number.isFinite(input.departureAt)&&Number(input.departureAt)>input.now);
+export function canRestoreSession(input:{sessionId?:string;visitorId?:string;expectedVisitorId:string;status?:string;tourDate?:string;departureAt?:number;allowPastDeparture?:boolean;today:string;now:number;routeId?:string}){
+ return Boolean(input.sessionId&&uuidPattern.test(input.sessionId)&&input.visitorId===input.expectedVisitorId&&input.status==='active'&&input.tourDate===input.today&&input.routeId&&Number.isFinite(input.departureAt)&&(input.allowPastDeparture||Number(input.departureAt)>input.now));
 }

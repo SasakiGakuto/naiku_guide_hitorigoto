@@ -26,6 +26,7 @@ export async function answerAiQuestion(body:unknown,store:AiQuestionStore,client
   if(typeof visitorId!=='string'||!uuidPattern.test(visitorId)||typeof sessionId!=='string'||!uuidPattern.test(sessionId)||typeof questionId!=='string'||!uuidPattern.test(questionId))return{status:400,body:{error:'invalid_request'}};
   if(!question||question.length>2000)return{status:400,body:{error:'invalid_question',message:question?'質問は2,000文字以内で入力してね。':'質問を入力してね。'}};
   const rawHistory=Array.isArray(input.history)?input.history:[];
+  const language=input.language==='en'||input.language==='zh'?input.language:'ja';
   const history:AiConversationTurn[]=rawHistory.slice(-20).flatMap((turn):AiConversationTurn[]=>{
     if(!turn||typeof turn!=='object')return[];
     const item=turn as Record<string,unknown>;
@@ -49,7 +50,7 @@ export async function answerAiQuestion(body:unknown,store:AiQuestionStore,client
   }
   const started=Date.now();
   try{
-    const answer=await generate(question,history);
+    const answer=await generate(question,history,{language});
     const answeredAt=new Date().toISOString();
     await store.updateQuestion(questionId,{answer_text:answer.text,answered_at:answeredAt,model_name:answer.modelName,input_tokens:answer.inputTokens,output_tokens:answer.outputTokens,response_status:'answered',response_time_ms:Date.now()-started});
     return{status:200,body:{question_id:questionId,answer:answer.text,model:answer.modelName,input_tokens:answer.inputTokens,output_tokens:answer.outputTokens}};

@@ -79,7 +79,7 @@ const limitReplyLength=(text:string)=>{
 export async function generateKurooniAnswer(
   question:string,
   history:AiConversationTurn[],
-  options:{apiKey?:string;model?:string;fetcher?:typeof fetch;timeoutMs?:number}={}
+  options:{apiKey?:string;model?:string;fetcher?:typeof fetch;timeoutMs?:number;language?:'ja'|'en'|'zh'}={}
 ):Promise<GeminiAnswer>{
   const apiKey=options.apiKey??process.env.GEMINI_API_KEY;
   if(!apiKey)throw new GeminiRequestError('missing_api_key');
@@ -90,7 +90,7 @@ export async function generateKurooniAnswer(
   try{
     const response=await fetcher(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`,{
       method:'POST',headers:{'content-type':'application/json','x-goog-api-key':apiKey},signal:controller.signal,
-      body:JSON.stringify({systemInstruction:{parts:[{text:kurooniSystemInstruction}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:700}})
+      body:JSON.stringify({systemInstruction:{parts:[{text:`${kurooniSystemInstruction}\n\n【回答言語】\n${options.language==='en'?'利用者が選択している言語は英語です。くろおにくんの人格と70文字以内の短さを保ち、自然な英語で回答してください。':options.language==='zh'?'利用者が選択している言語は中国語（簡体字）です。くろおにくんの人格と70文字以内の短さを保ち、自然な簡体字中国語で回答してください。':'利用者が選択している言語は日本語です。くろおにくんの人格と70文字以内の短さを保ち、日本語で回答してください。'}`}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:700}})
     });
     if(!response.ok){
       if(response.status===429)throw new GeminiRequestError('quota_exceeded');
