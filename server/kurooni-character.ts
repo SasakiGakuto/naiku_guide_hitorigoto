@@ -78,38 +78,66 @@ const limitReplyLength=(text:string)=>{
   return`${characters.slice(0,69).join('').replace(/[、。！？…\s]+$/,'')}…`;
 };
 
+const sanitizeDiagnosticText=(value:unknown,secrets:string[])=>{
+  if(typeof value!=='string')return undefined;
+  let safe=value;
+  for(const secret of secrets)if(secret)safe=safe.split(secret).join('[REDACTED]');
+  return safe.replace(/https?:\/\/[^\s"'<>]+/gi,'[REDACTED_URL]')
+    .replace(/\bAIza[0-9A-Za-z_-]{20,}\b/g,'[REDACTED_KEY]')
+    .replace(/\b(Bearer)\s+[^\s,;]+/gi,'$1 [REDACTED]')
+    .replace(/\b(api[_-]?key|token|authorization)\s*[:=]\s*[^\s,;]+/gi,'$1=[REDACTED]')
+    .replace(/[\r\n\t]/g,' ').slice(0,300);
+};
+const safeName=(value:unknown)=>typeof value==='string'&&/^[A-Za-z][A-Za-z0-9_.-]{0,79}$/.test(value)?value:undefined;
+const safeCode=(value:unknown)=>typeof value==='string'&&/^[A-Za-z0-9_]{1,80}$/.test(value)?value:undefined;
+const safeFetchErrorDetails=(error:unknown,secrets:string[])=>{
+  const source=error&&typeof error==='object'?error as {name?:unknown;message?:unknown;cause?:unknown}:{};
+  const cause=source.cause&&typeof source.cause==='object'?source.cause as {name?:unknown;message?:unknown;code?:unknown}:{};
+  return{errorName:safeName(source.name)??'UnknownError',errorMessage:sanitizeDiagnosticText(source.message,secrets),causeName:safeName(cause.name),causeCode:safeCode(cause.code),causeMessage:sanitizeDiagnosticText(cause.message,secrets)};
+};
+
 export async function generateKurooniAnswer(
   question:string,
   history:AiConversationTurn[],
   options:{apiKey?:string;model?:string;fetcher?:typeof fetch;timeoutMs?:number;language?:'ja'|'en'|'zh'}&GeminiDiagnosticOptions={}
 ):Promise<GeminiAnswer>{
   const apiKey=options.apiKey??process.env.GEMINI_API_KEY;
-  if(!apiKey)throw new GeminiRequestError('missing_api_key');
   const modelName=(options.model??process.env.GEMINI_MODEL??'gemini-3.5-flash-lite').trim();
+  const requestUrl=new URL(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`);
+  const timeoutMs=options.timeoutMs??55_000;
+  options.onDiagnostic?.({level:'log',phase:'gemini.runtime_config',fields:{event:'checked',apiKeyPresent:Boolean(apiKey),modelName,nodeVersion:process.version,host:requestUrl.hostname,method:'POST',contentType:'application/json',apiKeyHeaderPresent:Boolean(apiKey),queryStringUsed:false,timeoutMs}});
+  if(!apiKey)throw new GeminiRequestError('missing_api_key');
   if(!/^[a-zA-Z0-9._-]+$/.test(modelName))throw new GeminiRequestError('api_error','invalid_model');
-  const fetcher=options.fetcher??fetch,timeoutMs=options.timeoutMs??55_000,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
+  const fetcher=options.fetcher??fetch,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
   const contents=[...history.slice(-20).map(turn=>({role:turn.role,parts:[{text:turn.text}]})),{role:'user',parts:[{text:question}]}];
+  const secrets=[apiKey,question];
+  let failurePhase='gemini.fetch_prepare';
   try{
-    const response=await fetcher(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`,{
+    const requestBody=JSON.stringify({systemInstruction:{parts:[{text:`${kurooniSystemInstruction}\n\n【回答言語】\n${options.language==='en'?'利用者が選択している言語は英語です。くろおにくんの人格と70文字以内の短さを保ち、自然な英語で回答してください。':options.language==='zh'?'利用者が選択している言語は中国語（簡体字）です。くろおにくんの人格と70文字以内の短さを保ち、自然な簡体字中国語で回答してください。':'利用者が選択している言語は日本語です。くろおにくんの人格と70文字以内の短さを保ち、日本語で回答してください。'}`}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:700}});
+    failurePhase='gemini.fetch';
+    const response=await fetcher(requestUrl.toString(),{
       method:'POST',headers:{'content-type':'application/json','x-goog-api-key':apiKey},signal:controller.signal,
-      body:JSON.stringify({systemInstruction:{parts:[{text:`${kurooniSystemInstruction}\n\n【回答言語】\n${options.language==='en'?'利用者が選択している言語は英語です。くろおにくんの人格と70文字以内の短さを保ち、自然な英語で回答してください。':options.language==='zh'?'利用者が選択している言語は中国語（簡体字）です。くろおにくんの人格と70文字以内の短さを保ち、自然な簡体字中国語で回答してください。':'利用者が選択している言語は日本語です。くろおにくんの人格と70文字以内の短さを保ち、日本語で回答してください。'}`}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:700}})
+      body:requestBody
     });
+    failurePhase='gemini.response_status';
     options.onDiagnostic?.({level:response.ok?'log':'error',phase:'gemini.http_response',fields:{event:response.ok?'received':'failed',httpStatus:response.status,errorName:response.ok?undefined:'GeminiHttpError'}});
     if(!response.ok){
       if(response.status===429)throw new GeminiRequestError('quota_exceeded',undefined,response.status);
       if(response.status===401||response.status===403)throw new GeminiRequestError('invalid_api_key',undefined,response.status);
       throw new GeminiRequestError('api_error',undefined,response.status);
     }
+    failurePhase='gemini.response_body';
     const result=await response.json() as {candidates?:Array<{content?:{parts?:Array<{text?:string}>}}> ;usageMetadata?:{promptTokenCount?:number; candidatesTokenCount?:number}};
+    failurePhase='gemini.response_parse';
     const generatedText=result.candidates?.[0]?.content?.parts?.map(part=>part.text??'').join('').trim();
     if(!generatedText)throw new GeminiRequestError('empty_response');
     const text=limitReplyLength(generatedText);
     return{text,modelName,inputTokens:result.usageMetadata?.promptTokenCount??null,outputTokens:result.usageMetadata?.candidatesTokenCount??null};
   }catch(error){
     if(error instanceof GeminiRequestError)throw error;
-    const errorName=error instanceof Error?error.name:'UnknownError';
-    if(controller.signal.aborted||(error instanceof Error&&error.name==='AbortError')){options.onDiagnostic?.({level:'error',phase:'gemini.fetch',fields:{event:'failed',errorName,httpStatus:undefined}});throw new GeminiRequestError('timeout')}
-    options.onDiagnostic?.({level:'error',phase:'gemini.fetch',fields:{event:'failed',errorName,httpStatus:undefined}});
+    const errorDetails=safeFetchErrorDetails(error,secrets),timedOut=controller.signal.aborted||(error instanceof Error&&error.name==='AbortError');
+    options.onDiagnostic?.({level:'error',phase:failurePhase,fields:{event:'failed',...errorDetails,httpStatus:undefined,timedOut}});
+    if(timedOut)throw new GeminiRequestError('timeout');
     throw new GeminiRequestError('api_error');
   }finally{clearTimeout(timer)}
 }

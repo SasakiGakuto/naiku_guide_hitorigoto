@@ -24,6 +24,18 @@ test('Gemini request keeps its key server-side and limits context to recent turn
   assert.equal(payload.tools,undefined);assert.equal(response.text,'回答だよ');assert.equal(response.inputTokens,19);assert.equal(response.outputTokens,8);
 });
 
+test('sanitizes fetch TypeError diagnostics and identifies network cause and phase',async()=>{
+  const apiKey='test-only-secret-key',question='private test question',events:Array<{phase:string;fields:Record<string,unknown>}>=[];
+  const cause=Object.assign(new Error(`DNS error for ${question} https://example.test/path?key=${apiKey}`),{code:'ENOTFOUND'});
+  await assert.rejects(generateKurooniAnswer(question,[],{
+    apiKey,fetcher:async()=>{throw new TypeError(`fetch failed ${apiKey}`,{cause})},
+    onDiagnostic:event=>events.push({phase:event.phase,fields:event.fields})
+  }),error=>error instanceof GeminiRequestError&&error.responseStatus==='api_error');
+  const event=events.find(item=>item.phase==='gemini.fetch');
+  assert.ok(event);assert.equal(event.fields.errorName,'TypeError');assert.equal(event.fields.causeName,'Error');assert.equal(event.fields.causeCode,'ENOTFOUND');
+  const serialized=JSON.stringify(events);assert.equal(serialized.includes(apiKey),false);assert.equal(serialized.includes(question),false);assert.equal(serialized.includes('example.test'),false);
+});
+
 test('answers directly through the Gemini service with recent conversation and no database',async()=>{
   let callCount=0,receivedHistory:AiConversationTurn[]=[],receivedOptions:{language?:string;timeoutMs?:number}|undefined;
   const result=await answerAiQuestion(input('33333333-3333-4333-8333-333333333333'),{
