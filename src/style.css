@@ -254,4 +254,4 @@
 .departedTrainWarning{display:block;margin-top:5px;color:#bb3f32;font-size:12px;font-weight:700}.departedTrainLabel{display:block;color:#bb3f32;font-size:10px;font-weight:700}.welcomeBubble.english{right:34%;max-width:170px;font-size:18px;text-align:center}.mainShell>.discoveryPanel{height:34dvh;flex-basis:34dvh;max-height:34dvh}.mainShell .discoveryImage{max-height:31dvh}.mainShell>.chatPanel{padding:9px 10px}.mainShell .message{padding:8px 9px}.mainShell .messageBody>p{font-size:15px;line-height:1.48;margin-top:6px;margin-bottom:6px}.mainShell .aiQuestionForm{gap:4px;margin-top:5px;padding-top:6px;padding-bottom:4px}.mainShell .aiQuestionControls input,.mainShell .aiQuestionControls button{height:40px}.mainShell .aiQuestionControls button{width:40px}
 .mainShell .discoveryImage{width:min(70%,500px);max-height:none}.mainShell .discoveryImage>img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
 
-html{zoom:.9}
+html{zoom:.9}.appShell.mainShell{height:111.111dvh;min-height:0;max-height:none}.appShell.mainShell>.chatPanel{min-height:0}.appShell.mainShell>.chatPanel>.messageList{min-height:0}
