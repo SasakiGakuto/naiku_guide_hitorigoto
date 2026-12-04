@@ -58,7 +58,7 @@ app.post('/api/sessions',(q,r)=>{
 app.post('/api/events',(q,r)=>{
   const x=q.body;
   if(!uuidPattern.test(x?.session_id||'')||!uuidPattern.test(x?.visitor_id||'')||!x?.event_type)return r.status(400).json({error:'valid visitor_id, session_id, and event_type are required'});
-  const known=['session_started','utterance_shown','daily_utterance_shown','daily_utterance_deferred','detail_opened','external_link_click','sulky_shown','sulky_check','manual_location_changed','return_guidance_started','return_warning_shown','train_changed','station_returned','session_finished','gps_fix','gps_error','shared_area_entered','shared_area_exited','shared_area_utterance_due','exploration_area_enter','exploration_area_exit','exploration_start','spot_discovered','spot_utterance_shown','debug_manual'];
+  const known=['session_started','utterance_shown','daily_utterance_shown','daily_utterance_deferred','detail_opened','detail_returned','external_link_click','sulky_shown','sulky_check','manual_location_changed','return_guidance_started','return_warning_shown','train_changed','station_returned','session_finished','gps_fix','gps_error','shared_area_entered','shared_area_exited','shared_area_utterance_due','exploration_area_enter','exploration_area_exit','exploration_start','spot_discovered','spot_utterance_shown','debug_manual'];
   if(!known.includes(x.event_type))return r.status(400).json({error:'unsupported event_type'});
   const owner=db.prepare('SELECT visitor_id FROM sessions WHERE session_id=?').get(x.session_id) as {visitor_id:string|null}|undefined;
   if(owner?.visitor_id&&owner.visitor_id!==x.visitor_id)return r.status(403).json({error:'visitor does not own this session'});

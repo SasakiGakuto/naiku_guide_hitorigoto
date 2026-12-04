@@ -7,6 +7,111 @@
     "weight": 1
   },
   {
+    "id": "akabin-01",
+    "text": "自然を観察するときは、急がず静かに見るのがコツですよ。",
+    "category": "teacher-nature",
+    "enabled": true,
+    "weight": 1
+  },
+  {
+    "id": "akabin-02",
+    "text": "鳥の姿が見えなくても、声や羽音に気づくことがあります。",
+    "category": "teacher-nature",
+    "enabled": true,
+    "weight": 1
+  },
+  {
+    "id": "akabin-03",
+    "text": "大きな木の枝ぶりから、育った時間を想像できますね。",
+    "category": "teacher-nature",
+    "enabled": true,
+    "weight": 1
+  },
+  {
+    "id": "akabin-04",
+    "text": "木の幹には、その土地で過ごした年月が刻まれています。",
+    "category": "teacher-nature",
+    "enabled": true,
+    "weight": 1
+  },
+  {
+    "id": "akabin-05",
+    "text": "山を眺めるときは、形だけでなく光の移ろいも楽しみましょう。",
+    "category": "teacher-nature",
+    "enabled": true,
+    "weight": 1
+  },
+  {
+    "id": "akabin-06",
+    "text": "昔から伝わるお話は、土地の人々の思いを知る手がかりです。",
+    "category": "teacher-culture",
+    "enabled": true,
+    "weight": 1
+  },
+  {
+    "id": "akabin-07",
+    "text": "伝承と記録された事実は、分けて受け取るのが大切ですよ。",
+    "category": "teacher-culture",
+    "enabled": true,
+    "weight": 1
+  },
+  {
+    "id": "akabin-08",
+    "text": "神社では、まず落ち着いて周りの案内を確認しましょう。",
+    "category": "teacher-culture",
+    "enabled": true,
+    "weight": 1
+  },
+  {
+    "id": "akabin-09",
+    "text": "参道を歩くときは、足元にも気を配ってくださいね。",
+    "category": "teacher-culture",
+    "enabled": true,
+    "weight": 1
+  },
+  {
+    "id": "akabin-10",
+    "text": "身近な葉っぱも、よく見ると一枚ずつ違っています。",
+    "category": "teacher-nature",
+    "enabled": true,
+    "weight": 1
+  },
+  {
+    "id": "akabin-11",
+    "text": "水や風の音に耳を傾けると、気持ちが整いますよ。",
+    "category": "teacher-nature",
+    "enabled": true,
+    "weight": 1
+  },
+  {
+    "id": "akabin-12",
+    "text": "不思議に感じたことを覚えておくと、調べる楽しみが増えます。",
+    "category": "teacher-learning",
+    "enabled": true,
+    "weight": 1
+  },
+  {
+    "id": "akabin-13",
+    "text": "気になる景色は、少し立ち止まって眺めるのもいいですね。",
+    "category": "teacher-learning",
+    "enabled": true,
+    "weight": 1
+  },
+  {
+    "id": "akabin-14",
+    "text": "見たものを自分の言葉で振り返るのも、旅の学びになりますよ。",
+    "category": "teacher-learning",
+    "enabled": true,
+    "weight": 1
+  },
+  {
+    "id": "akabin-15",
+    "text": "歩き疲れたら、無理をせず休憩を取りましょう。",
+    "category": "teacher-learning",
+    "enabled": true,
+    "weight": 1
+  },
+  {
     "id": "daily-02",
     "text": "昔話って不思議だよね。どこまで本当だったんだろう",
     "category": "curiosity",

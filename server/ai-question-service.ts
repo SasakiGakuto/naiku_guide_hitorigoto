@@ -1,8 +1,8 @@
-import {GeminiRequestError,generateKurooniAnswer,type AiConversationTurn,type GeminiAnswer} from './kurooni-character.js';
+import {GeminiRequestError,generateAkabinAnswer,type AiConversationTurn,type GeminiAnswer} from './kurooni-character.js';
 
 export type AiQuestionResponse={status:number;body:Record<string,unknown>};
 export type AiQuestionDiagnostics={requestId?:string};
-type AiQuestionOptions=AiQuestionDiagnostics&{generate?:typeof generateKurooniAnswer};
+type AiQuestionOptions=AiQuestionDiagnostics&{generate?:typeof generateAkabinAnswer};
 
 const diagnosticLog=(level:'log'|'error',requestId:string,phase:string,fields:Record<string,unknown>={})=>{
   const entry={feature:'ai-question',requestId,phase,...fields};
@@ -29,7 +29,7 @@ export async function answerAiQuestion(body:unknown,options:AiQuestionOptions={}
     const text=item.text.trim().slice(0,2000);return text?[{role:item.role,text}]:[];
   });
 
-  const generate=options.generate??generateKurooniAnswer;
+  const generate=options.generate??generateAkabinAnswer;
   diagnosticLog('log',requestId,'gemini.generate_answer',{event:'started'});
   const started=Date.now();
   try{

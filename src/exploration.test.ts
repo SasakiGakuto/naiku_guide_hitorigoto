@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {existsSync} from 'node:fs';
-import {chooseExplorationIntro,explorationIntroOptions,explorationSpotIds,markSpotDiscovered,routeStopLabels} from './exploration';
+import {explorationSpotIds,getAreaSpotIds,getExplorationArea,markSpotDiscovered,nextUndiscoveredSpot,routeStopLabels,discoveryReaction} from './exploration';
 import {routes,spots} from './data';
 
-test('exploration start uses a single 50/50 choice from two fixed utterances',()=>{
- assert.equal(chooseExplorationIntro(0).id,explorationIntroOptions[0].id);
- assert.equal(chooseExplorationIntro(0.4999).id,explorationIntroOptions[0].id);
- assert.equal(chooseExplorationIntro(0.5).id,explorationIntroOptions[1].id);
- assert.equal(explorationIntroOptions.length,2);
+test('each exploration area lists its own discoverable spots, including single-spot areas',()=>{
+ assert.deepEqual(getAreaSpotIds('motoise-naiku'),['M01','M02','M03','M04']);
+ assert.deepEqual(getAreaSpotIds('himurogatake'),['M05']);
+ assert.deepEqual(getAreaSpotIds('amanoiwato'),['M06']);
+ assert.equal(getExplorationArea('M05'),'himurogatake');
+ assert.equal(getExplorationArea('M06'),'amanoiwato');
+ assert.deepEqual(explorationSpotIds,['M01','M02','M03','M04','M05','M06']);
 });
 
 test('a spot can be discovered once, in any order, and cannot be added twice',()=>{
@@ -20,11 +22,19 @@ test('a spot can be discovered once, in any order, and cannot be added twice',()
  }
  assert.deepEqual(discovered,['M03','M01','M04','M02']);
  assert.equal(markSpotDiscovered(discovered,'M03').added,false);
- assert.equal(markSpotDiscovered(discovered,'M05').added,false);
+ assert.equal(markSpotDiscovered(discovered,'M05').added,true);
+ assert.equal(markSpotDiscovered(discovered,'unknown').added,false);
 });
 
-test('the four discovery cards refer to their own supplied photos',()=>{
- const expected:Record<string,string>={M01:'/images/spots/marukosugi.jpg',M02:'/images/spots/kuroki-torii.jpg',M03:'/images/spots/honden.jpg',M04:'/images/spots/ryuto-sugi.jpg'};
+test('discovery selection skips found spots and reactions distinguish matching from other finds',()=>{
+ assert.equal(nextUndiscoveredSpot('motoise-naiku',['M01','M02'],['M01']),'M03');
+ assert.equal(nextUndiscoveredSpot('himurogatake',['M05']),undefined);
+ assert.match(discoveryReaction(spots.find(spot=>spot.id==='M05')!,true),/あっ、これだ！/);
+ assert.match(discoveryReaction(spots.find(spot=>spot.id==='M05')!,false),/そっちが先なの/);
+});
+
+test('discovery cards across all areas refer to their supplied photos',()=>{
+ const expected:Record<string,string>={M01:'/images/spots/marukosugi.jpg',M02:'/images/spots/kuroki-torii.jpg',M03:'/images/spots/honden.jpg',M04:'/images/spots/ryuto-sugi.jpg',M05:'/images/spots/himurogatake.jpg',M06:'/images/spots/amanoiwato.jpg'};
  for(const id of explorationSpotIds){
   const spot=spots.find(item=>item.id===id)!;
   assert.equal(spot.image,expected[id]);

@@ -1,21 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {answerAiQuestion,getAiQuestionStatus} from '../server/ai-question-service';
-import {GeminiRequestError,generateKurooniAnswer,type AiConversationTurn,type GeminiAnswer,kurooniSystemInstruction} from '../server/kurooni-character';
+import {GeminiRequestError,generateAkabinAnswer,type AiConversationTurn,type GeminiAnswer,akabinSystemInstruction} from '../server/kurooni-character';
 
 const visitorId='11111111-1111-4111-8111-111111111111',sessionId='22222222-2222-4222-8222-222222222222';
 const input=(questionId:string,question='黒木の鳥居について教えて')=>({visitor_id:visitorId,session_id:sessionId,question_id:questionId,question_text:question,history:[{role:'user',text:'鬼って本当にいたの？'},{role:'model',text:'昔話ではいろんな鬼が伝えられているんだよ。'}],language:'ja'});
 const generated:GeminiAnswer={text:'黒木の鳥居は木の皮を残した形で、自然の姿を感じられるんだよ。',modelName:'gemini-test',inputTokens:22,outputTokens:18};
 
-test('system instruction preserves Kurooni voice and factual care',()=>{
-  assert.match(kurooniSystemInstruction,/一人称は「ぼく」/);
-  assert.match(kurooniSystemInstruction,/事実と伝承を区別/);
-  assert.match(kurooniSystemInstruction,/外部検索やGroundingを使用せず/);
+test('system instruction preserves Akabin-sensei voice and factual care',()=>{
+  assert.match(akabinSystemInstruction,/一人称は「わたし」/);
+  assert.match(akabinSystemInstruction,/事実と伝承を区別/);
+  assert.match(akabinSystemInstruction,/外部検索やGroundingは使わず/);
 });
 
 test('Gemini request keeps its key server-side and limits context to recent turns',async()=>{
   let requestUrl='',requestInit:RequestInit|undefined;
-  const response=await generateKurooniAnswer('質問だよ',Array.from({length:10},(_,index)=>({role:index%2?'model':'user',text:`turn-${index}`} as AiConversationTurn)),{
+  const response=await generateAkabinAnswer('質問だよ',Array.from({length:10},(_,index)=>({role:index%2?'model':'user',text:`turn-${index}`} as AiConversationTurn)),{
     apiKey:'test-only-key',model:'gemini-test',fetcher:async(url,init)=>{requestUrl=String(url);requestInit=init;return new Response(JSON.stringify({candidates:[{content:{parts:[{text:'回答だよ'}]}}],usageMetadata:{promptTokenCount:19,candidatesTokenCount:8}}),{status:200,headers:{'content-type':'application/json'}})}
   });
   assert.match(requestUrl,/models\/gemini-test:generateContent$/);
@@ -27,7 +27,7 @@ test('Gemini request keeps its key server-side and limits context to recent turn
 test('sanitizes fetch TypeError diagnostics and identifies network cause and phase',async()=>{
   const apiKey='test-only-secret-key',question='private test question',events:Array<{phase:string;fields:Record<string,unknown>}>=[];
   const cause=Object.assign(new Error(`DNS error for ${question} https://example.test/path?key=${apiKey}`),{code:'ENOTFOUND'});
-  await assert.rejects(generateKurooniAnswer(question,[],{
+  await assert.rejects(generateAkabinAnswer(question,[],{
     apiKey,fetcher:async()=>{throw new TypeError(`fetch failed ${apiKey}`,{cause})},
     onDiagnostic:event=>events.push({phase:event.phase,fields:event.fields})
   }),error=>error instanceof GeminiRequestError&&error.responseStatus==='api_error');
