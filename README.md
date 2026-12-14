@@ -19,7 +19,7 @@ PCでは `http://localhost:5173` を開きます。Express APIはポート3001�
 
 モバイルブラウザの位置情報APIとPWAインストールにはHTTPS（または端末上のlocalhost）が必要です。実機の確認では、PCからアクセスできるHTTPSの開発URL（例：Cloudflare Tunnel、開発用HTTPSホスティング）を使い、画面とAPIの両方を同じHTTPSオリジン経由で公開してください。トンネルサービスの認証や設定はサービス側の手順に従います。LAN内の `http://<PCのIP>:5173` はGPSを許可しない端末があります。
 
-Service Workerは画面とアイコンをキャッシュします。案内データ送信やイベント記録にはサーバー接続が必要で、オフラインでのGPS案内は保証しません。公開運用にはHTTPS対応のNode.jsホスティングと永続ディスクが必要です（SQLiteの記録を保持するため）。静的サイトだけのホスティングではAPIと記録機能は動作しません。
+Service Workerは画面とアイコンをキャッシュします。案内データ送信やイベント記録にはサーバー接続が必要で、オフラインでのGPS案内は保証しません。ローカル開発では従来どおりSQLiteを使い、VercelではTurso/libSQLへ接続します。静的サイトだけのホスティングではAPIと記録機能は動作しません。
 
 「案内をはじめる」を押すとブラウザが位置情報許可を求めます。高精度位置を要求し、精度100m以内かつ15秒以内の測位を直近5件中3件以上確認してから到着判定します。麻呂子スギは50m、日室ヶ岳遥拝所と天岩戸神社は30m、麻呂子スギ・黒木の鳥居・本殿・龍灯の杉はそれぞれの既存判定円の和集合を共通エリアとして判定します。共通エリア到着時は探索開始のひとりごとを一度だけ表示し、対象4地点の個別案内は利用者が各カードの「発見！」を押したときに表示します。測位権限拒否・タイムアウト・取得失敗を区別し、開発モードの案内設定にGPS診断情報を表示します。拒否・非対応・測位精度不足の場合は設定メニューから地点を選択できます。現在地の連続座標はSQLiteに保存しません。アプリを再読み込みすると、進行中セッションはlocalStorageから復元します。
 
@@ -63,7 +63,9 @@ Service Workerは画面とアイコンをキャッシュします。案内デー
 - 同じブラウザの別タブにはlocalStorage更新を通知し、同じvisitor/session状態へ同期します。発見操作はWeb Locks APIがある場合に排他し、SQLiteにも重複防止を追加します。
 - 開発モードの案内設定には「セッション終了」があります。確認後に理由 `debug_session_end` で現在のセッションだけを終了し、開始画面へ戻ります。visitor IDと過去ログは維持されます。
 - サーバーログ：`data/ooe-navi.sqlite`（SQLite、WALモード）
+- 保存先：ローカルは `DATA_DIR` 配下のSQLite、Vercelは `TURSO_DATABASE_URL`／`TURSO_AUTH_TOKEN` で接続するTurso/libSQLです。Vercelで接続設定が不足・不正な場合、`POST /api/sessions`、`POST /api/events`、`GET /api/daily-utterances` は `503 research_storage_unavailable` を返します。画面の案内自体はログ保存に失敗しても継続します。
 - 位置履歴は保管しません。到着／手動変更、発言、感情抽選候補、通知結果、詳細閲覧、帰着案内、終了をイベント単位で記録します。
+- `gps_fix` の連続測位イベントはDBへ保存しません。保存するイベントpayloadから緯度・経度・座標、質問／回答本文、会話履歴を除外します。AIへの質問・回答は研究ログへ加えません。
 - CSV出力は一般画面に表示しません。PowerShellで ` $env:ADMIN_TOKEN='十分に長い秘密値'; npm start ` として起動した上で、管理者だけが `http://localhost:3001/api/admin/events.csv?token=<秘密値>` にアクセスします。トークンはURL履歴等に残るため、公開環境ではリバースプロキシの認証とHTTPSを併用してください。未設定時はCSV出力を無効にします。
 
 ## 設定とデータ
@@ -124,4 +126,42 @@ APIキーや質問文をログに出しません。障害時はエラーの発�
 
 ### Vercel設定
 
-Vercelのプロジェクト設定で、ProductionおよびPreview環境に `GEMINI_API_KEY` を登録して再デプロイしてください。`GEMINI_MODEL` は必要な場合のみ設定します。質問APIは `/api/ai-question` を維持し、回答状態確認のGETも残していますが、質問・回答をサーバー側へ保存しないため、以前の回答の再取得はできません。
+Tursoでデータベースと書き込み用認証トークンを作成し、VercelのProject Settings → Environment VariablesでProduction（必要ならPreviewも）に次の変数を登録して再デプロイしてください。値は `.env.example` のダミー値を使わず、Tursoの実値を設定します。
+
+- `TURSO_DATABASE_URL`：`libsql://<database>-<organization>.turso.io` の接続URL
+- `TURSO_AUTH_TOKEN`：対象DBへの書き込み権限を持つトークン
+- `GEMINI_API_KEY`：質問機能を使う場合のみ
+- `ADMIN_TOKEN`：管理者CSV出力を有効にする場合のみ
+
+スキーマ作成・移行はAPIの初回リクエスト時に実行し、何度起動しても既存の `sessions`、`event_logs`、`daily_utterances` を保持します。Vercel Functionsは `/api/sessions`、`/api/events`、`/api/daily-utterances`、`/api/health` を提供し、Expressと同じ入力検証・保存処理を使います。既存の `/api/ai-question` も維持します。
+
+ローカルで `.env.example` を `.env` にコピーした場合は、`USE_TURSO_DATABASE` を設定しない限りSQLiteを使います。ローカルからTursoへ接続する場合だけ `USE_TURSO_DATABASE=true` を設定してください。
+
+### SQLiteの既存ログをTursoへ移す場合
+
+移行前にアプリを停止し、SQLiteファイルをバックアップしてください。移行元は既定で `data/ooe-navi.sqlite` です。別の場所なら `SQLITE_SOURCE` を指定します。`.env` またはシェル環境にTursoの接続URLとトークンを設定し、次を実行します。
+
+```powershell
+$env:TURSO_DATABASE_URL='libsql://<database>-<organization>.turso.io'
+$env:TURSO_AUTH_TOKEN='<write-token>'
+npm run db:migrate:sqlite
+```
+
+移行は `INSERT OR IGNORE` で再実行可能です。SQLiteファイルはそのまま残り、移行後に件数、セッションID、イベントIDとセッションの組み合わせの照合結果が表示されます。`missing_ids`、`missing_event_ids`、`missing_session_ids` が空であることを確認してください。TursoのSQLコンソールでも次の件数・IDを比較できます。
+
+```sql
+SELECT COUNT(*) FROM sessions;
+SELECT COUNT(*) FROM event_logs;
+SELECT session_id FROM sessions ORDER BY session_id;
+SELECT DISTINCT session_id FROM event_logs ORDER BY session_id;
+```
+
+API動作の確認は、公開URLから日常発言を取得し、同じ匿名ID・セッションIDでセッション作成とイベント送信を行います。
+
+```powershell
+Invoke-RestMethod https://<deployment>/api/daily-utterances
+Invoke-RestMethod -Method Post -ContentType 'application/json' -Uri https://<deployment>/api/sessions -Body '{"visitor_id":"d8963db0-ef58-481f-8ca3-714e9f6f1cbf","session_id":"f03c75d8-2cd3-46bc-92bc-10fc2658b68c","route_id":"course-1","started_at":"2026-12-14T01:00:00.000Z"}'
+Invoke-RestMethod -Method Post -ContentType 'application/json' -Uri https://<deployment>/api/events -Body '{"visitor_id":"d8963db0-ef58-481f-8ca3-714e9f6f1cbf","session_id":"f03c75d8-2cd3-46bc-92bc-10fc2658b68c","event_type":"spot_discovered","spot_id":"M01"}'
+```
+
+同じ `spot_discovered` を複数回送信しても、`event_logs` に同一セッション・地点の記録は1件だけです。実際のVercel保存、デプロイ後の保持、ダッシュボードの件数確認にはTursoの実資格情報とデプロイ環境が必要です。
