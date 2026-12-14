@@ -10,11 +10,11 @@ export function distanceMeters(a:SharedPoint,b:SharedPoint){
 }
 
 export function isWithinSharedArea(point:SharedPoint,marginMeters=0){
- return ['M01','M02','M03','M04'].some(spotId=>{
+  return ['M01','M02','M03'].some(spotId=>{
   const spot=spots.find(item=>item.id===spotId);
-  if(!spot)return false;
+  if(!spot||spot.lat==null||spot.lon==null)return false;
   const radius=spot.id==='M01'?(config.individualRadii.M01??config.radiusMeters):config.sharedRadiusMeters;
-  return distanceMeters(point,spot)<=radius+marginMeters;
+  return distanceMeters(point,{lat:spot.lat,lon:spot.lon})<=radius+marginMeters;
  });
 }
 

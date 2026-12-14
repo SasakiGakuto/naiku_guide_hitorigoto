@@ -3,10 +3,10 @@ import test from 'node:test';
 import {spots} from './data';
 import {hasStableSharedEntry,isWithinSharedArea,updateSharedPresence,type SharedPresence} from './shared-area';
 
-const point=(spotId:string)=>{const spot=spots.find(item=>item.id===spotId)!;return{lat:spot.lat,lon:spot.lon}};
+const point=(spotId:string)=>{const spot=spots.find(item=>item.id===spotId)!;assert.ok(spot.lat!=null&&spot.lon!=null);return{lat:spot.lat,lon:spot.lon}};
 
-test('the discovery area is the union of four separate spot circles',()=>{
- for(const id of ['M01','M02','M03','M04'])assert.equal(isWithinSharedArea(point(id)),true,id+' should be inside');
+test('the discovery area is the union of three separate spot circles',()=>{
+ for(const id of ['M01','M02','M03'])assert.equal(isWithinSharedArea(point(id)),true,id+' should be inside');
  const a=point('M01'),b=point('M02');
  assert.equal(isWithinSharedArea({lat:(a.lat+b.lat)/2,lon:(a.lon+b.lon)/2}),false,'the gap between circles stays outside');
 });

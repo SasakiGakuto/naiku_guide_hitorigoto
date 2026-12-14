@@ -200,6 +200,7 @@
 .mainShell .discoveryCarousel{min-height:0;display:flex;align-items:center;justify-content:center}
 .mainShell .discoveryImage{display:grid;width:100%;height:100%;min-height:0;place-items:center;overflow:hidden;background:transparent;border-radius:0}
 .mainShell .discoveryImage>img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+.mainShell .discoveryImageMissing{display:grid;width:100%;height:100%;place-items:center;color:#65736b;font-size:14px;font-weight:700;background:#eaf4ef}
 .mainShell .discoveryCardBody>.discoverButton,.mainShell .discoveryCardBody>.discoveredLabel{width:min(62%,320px);justify-self:center}
 .mainShell>.discoveryPanel{position:relative}
 .mainShell .discoveryImage{width:min(78%,560px)}
@@ -213,7 +214,9 @@
 .mainShell .discoveryImage{max-width:92%;}
 .mainShell>.discoveryPanel{height:38dvh;flex-basis:38dvh;max-height:38dvh}
 .mainShell .discoveryCardBody>strong{padding-left:3ch;text-align:center;font-size:clamp(15px,3.8vw,20px)}
-.mainShell .discoveryCardBody>strong.discoveryQuestionTarget{color:#c62828}
+.mainShell .discoveryCardBody>.discoverySpotName{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;padding-left:3ch;text-align:center;color:#153d36!important}
+.discoverySpotName>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.discoverySpotName>img{width:clamp(22px,6vw,34px);height:clamp(22px,6vw,34px);flex:none;object-fit:contain}
 .mainShell>.statusPanel{position:relative;z-index:6;overflow:visible}
 .mainShell>.statusPanel .statusRow:first-child{position:relative}
 .mainShell>.statusPanel .statusRow:first-child>.locationPickerToggle{display:flex;flex:none;align-items:center;justify-content:center;gap:3px;min-height:36px;padding:6px 8px;border:1px solid #b8dfd1;border-radius:12px;background:#f5fbf8;color:#00624f;font-size:12px;font-weight:700;white-space:nowrap}
@@ -261,3 +264,5 @@ html{zoom:.9}.appShell.mainShell{height:111.111dvh;min-height:0;max-height:none}
 .characterPair>img{display:block;width:100%;height:100%;object-fit:contain}
 .characterPair .characterName{position:absolute;top:26.5%;width:29%;transform:translate(-50%,-50%);color:#573c2b;font-size:clamp(10px,2.4vw,19px);font-weight:800;text-align:center;white-space:nowrap}
 .characterNameKurooni{left:34.5%}.characterNameAkabin{left:65.5%}
+
+.messageFooter .stationReturnButton{width:auto;margin-left:auto}
