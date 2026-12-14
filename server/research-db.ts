@@ -1,6 +1,6 @@
 import {existsSync,mkdirSync,readFileSync} from 'node:fs';
 import path from 'node:path';
-import dailyUtterances from '../src/daily-utterances.json';
+import dailyUtterances from '../src/daily-utterances.json' with { type: 'json' };
 
 export type DbResult={rows:Record<string,unknown>[];rowsAffected:number};
 export type ResearchStore={execute:(sql:string,args?:unknown[])=>Promise<DbResult>;close?:()=>void};
