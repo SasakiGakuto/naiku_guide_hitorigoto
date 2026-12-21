@@ -232,6 +232,17 @@
 .mainShell .returnTrainChangeButton{width:auto;min-height:40px;margin-left:auto;padding:6px 13px;border:1px solid #e79a42;border-radius:999px;background:#e88924;color:#fff;box-shadow:none;font-size:13px;white-space:nowrap}
 .mainShell .returnTrainChangeButton:hover{background:#d97512}
 .brandTitlePrefix{font-size:.78em}
+.mainShell>.statusPanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);align-items:center;gap:8px;}
+.mainShell>.statusPanel .statusRow{min-width:0;padding:4px 0;gap:6px;border:0!important;}
+.mainShell>.statusPanel .statusRow:first-child{grid-column:2;grid-row:1;}
+.mainShell>.statusPanel .statusRow:nth-child(2){grid-column:1;grid-row:1;}
+.mainShell>.statusPanel .statusIcon{width:32px;height:32px;}
+.mainShell>.statusPanel .statusIcon svg{width:18px;height:18px;}
+.mainShell>.statusPanel .statusRow:first-child .statusText>strong{font-size:23px;line-height:1.2;}
+.mainShell>.statusPanel .statusText .gpsStatus{display:none;}
+.mainShell>.statusPanel .trainTime{font-size:26px!important;line-height:1.2;}
+.mainShell>.statusPanel .trainTime small{font-size:15px;}
+.mainShell>.statusPanel .statusRow:first-child>.locationPickerToggle{min-height:32px;padding:5px 6px;font-size:11px;}
 .detailHeadingRow{display:flex;min-width:0;align-items:center;justify-content:space-between;gap:10px}
 .detailHeadingRow>strong{flex:1;min-width:0;color:#006550;font-size:17px;line-height:1.5}
 .detailHeadingRow>audio{display:none}
@@ -267,3 +278,10 @@ html{zoom:.9}.appShell.mainShell{height:111.111dvh;min-height:0;max-height:none}
 
 .messageFooter .stationReturnButton{width:auto;margin-left:auto}
 .surveyOverlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px;background:#10221dbd;backdrop-filter:blur(3px)}.surveyCard{width:min(430px,94vw);padding:26px 22px 24px;border:1px solid #dcece3;border-radius:24px;background:#fffdf8;box-shadow:0 20px 60px #071b1766;text-align:center;animation:surveyAppear .32s ease-out}.surveyCard img{display:block;width:min(250px,68vw);max-height:52vh;object-fit:contain;margin:0 auto 16px}.surveyCard p{margin:0;color:#173c32;font-size:clamp(19px,5vw,24px);font-weight:800;line-height:1.6}@keyframes surveyAppear{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.messageCurious{border:4px solid #d6a800!important;background:#fff9dc;box-shadow:0 0 0 2px #fff inset}.messageHappy{border:4px solid #248556!important;background:#effcf4;box-shadow:0 0 0 2px #fff inset}.messageSulky{border:4px solid #2878bd!important;background:#eef7ff;box-shadow:0 0 0 2px #fff inset}.thumbButton,.discoveryPhotoButton{border:0;padding:0;background:transparent;display:block;flex:none;border-radius:13px;overflow:hidden}.thumbButton{width:95px;height:88px}.thumbButton .thumb{display:block}.discoveryPhotoButton{width:100%;height:100%}.discoveryPhotoButton img{display:block;width:100%;height:100%;object-fit:cover}.photoLightbox{position:fixed;inset:0;z-index:40;background:#07120ed9;display:grid;place-items:center;padding:22px}.photoLightboxContent{position:relative;width:min(94vw,1100px);height:min(90dvh,900px);display:grid;place-items:center}.photoLightboxContent>img{max-width:50%;max-height:50%;object-fit:contain;border-radius:12px;box-shadow:0 16px 55px #0008}.photoLightboxClose{position:absolute;z-index:1;right:8px;top:8px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:#fffffff0;color:#143b32;box-shadow:0 2px 12px #0005}
+
+.transportOptions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.transportOption,.boardingOption{min-height:50px;border:1px solid #c8ddd3;border-radius:14px;background:#fff;color:#315445;font:inherit;font-weight:700;cursor:pointer}.transportOption.selected,.boardingOption.selected{border:2px solid #35c386;background:#effaf4;color:#064e43}.transportOption:focus-visible,.boardingOption:focus-visible{outline:3px solid #5cb8a4;outline-offset:2px}.boardingOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.boardingOption{display:flex;align-items:center;gap:11px;padding:10px 13px;text-align:left}.boardingOption>svg{flex:none;color:#00785f}.boardingOption>span{display:grid;gap:3px;min-width:0;flex:1}.boardingOption strong{font-size:15px}.boardingOption small{font-size:11px;color:#718096}.boardingOption.unavailable{cursor:not-allowed;opacity:.58;background:#f5f5f2}.boardingOption.unavailable>svg{color:#899187}.endTimeSelect{display:grid;justify-items:center;gap:6px;width:100%;max-width:360px;margin:0 auto;color:#5f7284;font-size:13px;font-weight:700;text-align:center}.endTimeSelect input{width:100%;height:52px;border:1px solid #c8ddd3;border-radius:13px;background:#fff;padding:0 13px;color:#13243b;font:inherit;font-size:20px;font-weight:700}
+@media(max-width:560px){.transportOptions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.transportOption{min-height:46px}.boardingOptions{grid-template-columns:1fr}.endTimeSelect input{height:48px}}
+.mainShell>.discoveryPanel{height:calc(34dvh + 44px);flex-basis:calc(34dvh + 44px);max-height:calc(34dvh + 44px)}
+.mainShell .discoveryCarousel,.mainShell .discoveryImage{min-height:0}

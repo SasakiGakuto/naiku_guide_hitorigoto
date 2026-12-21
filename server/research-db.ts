@@ -28,11 +28,11 @@ const knownEvents=new Set(['session_started','utterance_shown','daily_utterance_
 const safeJson=(value:unknown)=>JSON.stringify(value??null);
 
 export async function migrateResearchStore(store:ResearchStore){
-  await store.execute(`CREATE TABLE IF NOT EXISTS sessions(session_id TEXT PRIMARY KEY,route_id TEXT,train_time TEXT,train_direction TEXT,started_at TEXT,status TEXT DEFAULT 'guiding',finished_at TEXT,visitor_id TEXT)`);
+  await store.execute(`CREATE TABLE IF NOT EXISTS sessions(session_id TEXT PRIMARY KEY,route_id TEXT,train_time TEXT,train_direction TEXT,started_at TEXT,status TEXT DEFAULT 'guiding',finished_at TEXT,visitor_id TEXT,arrival_mode TEXT NOT NULL DEFAULT 'train')`);
   await store.execute(`CREATE TABLE IF NOT EXISTS event_logs(id INTEGER PRIMARY KEY AUTOINCREMENT,session_id TEXT,event_type TEXT,timestamp TEXT,spot_id TEXT,topic_id TEXT,emotion TEXT,utterance_id TEXT,candidate_emotions TEXT,selection_weights TEXT,notification_played INTEGER,arrival_method TEXT,payload TEXT,visitor_id TEXT,dedupe_key TEXT)`);
   await store.execute('CREATE INDEX IF NOT EXISTS idx_events_session ON event_logs(session_id)');
   await store.execute('CREATE TABLE IF NOT EXISTS daily_utterances(id TEXT PRIMARY KEY,text TEXT NOT NULL,category TEXT NOT NULL,enabled INTEGER NOT NULL DEFAULT 1,weight REAL NOT NULL DEFAULT 1)');
-  for(const [table,column,definition] of [['sessions','train_direction','TEXT'],['sessions','visitor_id','TEXT'],['event_logs','visitor_id','TEXT'],['event_logs','dedupe_key','TEXT']] as const){
+  for(const [table,column,definition] of [['sessions','train_direction','TEXT'],['sessions','visitor_id','TEXT'],['sessions','arrival_mode',"TEXT NOT NULL DEFAULT 'train'"],['event_logs','visitor_id','TEXT'],['event_logs','dedupe_key','TEXT']] as const){
     const cols=await store.execute(`PRAGMA table_info(${table})`);
     if(!cols.rows.some(row=>row.name===column))try{await store.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`)}catch(error){const refreshed=await store.execute(`PRAGMA table_info(${table})`);if(!refreshed.rows.some(row=>row.name===column))throw error}
   }
@@ -53,7 +53,9 @@ export async function migrateResearchStore(store:ResearchStore){
 export async function createSession(body:unknown,store:ResearchStore):Promise<ApiResult>{
   const x=body as Record<string,any>|null;
   if(!x||!uuidPattern.test(x.session_id||'')||!uuidPattern.test(x.visitor_id||'')||typeof x.route_id!=='string'||!x.route_id.trim()||x.route_id.length>100)return{status:400,body:{error:'valid visitor_id, session_id, and route_id are required'}};
-  await store.execute('INSERT OR IGNORE INTO sessions(session_id,route_id,train_time,train_direction,started_at,status,visitor_id) VALUES(?,?,?,?,?,?,?)',[x.session_id,x.route_id,x.train_time??null,x.train_direction??null,x.started_at??new Date().toISOString(),'active',x.visitor_id]);
+  const arrivalMode=x.arrival_mode??'train';
+  if(!['train','car','bicycle','other'].includes(arrivalMode))return{status:400,body:{error:'arrival_mode must be train, car, bicycle, or other'}};
+  await store.execute('INSERT OR IGNORE INTO sessions(session_id,route_id,train_time,train_direction,started_at,status,visitor_id,arrival_mode) VALUES(?,?,?,?,?,?,?,?)',[x.session_id,x.route_id,x.train_time??null,x.train_direction??null,x.started_at??new Date().toISOString(),'active',x.visitor_id,arrivalMode]);
   const row=(await store.execute('SELECT visitor_id FROM sessions WHERE session_id=?',[x.session_id])).rows[0] as {visitor_id:string|null}|undefined;
   if(row?.visitor_id&&row.visitor_id!==x.visitor_id)return{status:409,body:{error:'session belongs to a different visitor'}};
   if(!row?.visitor_id)await store.execute('UPDATE sessions SET visitor_id=? WHERE session_id=? AND visitor_id IS NULL',[x.visitor_id,x.session_id]);

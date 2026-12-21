@@ -2,6 +2,10 @@ export type Language='ja'|'en'|'zh';
 export const languageNames:Record<Language,string>={ja:'日本語',en:'English',zh:'中文'};
 
 const ui:Record<string,Partial<Record<Language,string>>>={
+ 'すべてのスポットを発見':{en:'Mark all places discovered',zh:'将所有景点标记为已发现'},
+ '全エリアのスポットをすべて発見！':{en:'You found every place in every area!',zh:'已发现所有区域的全部景点！'},'全スポット発見！':{en:'All places discovered!',zh:'全部景点已发现！'},
+ 'エリア内のスポットをすべて発見！':{en:'You found every place in this area!',zh:'已发现此区域的所有景点！'},'次のエリアへ':{en:'On to the next area',zh:'前往下一个区域'},
+ '大江まで来た方法':{en:'How did you get to Oe?',zh:'您是如何到达大江的？'},'電車・車・自転車・その他から選んでください。':{en:'Choose train, car, bicycle, or other.',zh:'请选择电车、汽车、自行车或其他。'},'電車':{en:'Train',zh:'电车'},'車':{en:'Car',zh:'汽车'},'自転車':{en:'Bicycle',zh:'自行车'},'その他':{en:'Other',zh:'其他'},'乗車駅を選ぶ':{en:'Choose a boarding station',zh:'选择乘车站'},'電車で来る場合の乗車駅を選んでください。':{en:'Choose your boarding station if you came by train.',zh:'如果乘电车前来，请选择乘车站。'},'大江駅':{en:'Oe Station',zh:'大江站'},'現在は選択できません':{en:'Unavailable for selection',zh:'目前无法选择'},'観光を終える時間':{en:'When to finish sightseeing',zh:'观光结束时间'},'観光を終える予定時刻を設定してください。':{en:'Set the time you plan to finish sightseeing.',zh:'请设置计划结束观光的时间。'},'終了予定時刻':{en:'Planned finish time',zh:'计划结束时间'},
  '出発の準備をしよう！':{en:'Get ready to go!',zh:'准备出发吧！'},
  '大江の旅をもっと楽しく、もっと自由に。':{en:'Make your Oe journey more fun and free.',zh:'让大江之旅更有趣、更自在。'},
  '乗車駅を確認する':{en:'Boarding station',zh:'确认乘车站'},'観光をはじめる駅を確認してください。':{en:'Confirm the station where your visit begins.',zh:'请确认开始观光的车站。'},'乗車・帰着駅':{en:'Boarding / return station',zh:'乘车・返程车站'},

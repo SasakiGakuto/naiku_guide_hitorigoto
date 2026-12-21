@@ -13,7 +13,7 @@ export const explorationSpotIds = Object.values(explorationAreas).flat() as stri
 export const initialExplorationArea: ExplorationAreaId = 'omotesando';
 
 export const gpsAreaTargets: Record<Exclude<ExplorationAreaId, 'omotesando'>, { spotIds: string[]; radiusMeters: number }> = {
-  'motoise-honden': { spotIds: ['M02', 'M03'], radiusMeters: config.sharedRadiusMeters },
+  'motoise-honden': { spotIds: ['M02'], radiusMeters: config.radiusMeters },
   himurogatake: { spotIds: ['M05'], radiusMeters: config.individualRadii.M05 },
   amanoiwato: { spotIds: ['M06'], radiusMeters: config.individualRadii.M06 },
 };

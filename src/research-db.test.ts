@@ -69,7 +69,8 @@ test('sessions and events retain their visitor/session and duplicate discoveries
   const {db,store}=memoryStore();
   try{
     await migrateResearchStore(store);
-    assert.equal((await createSession({visitor_id:visitor,session_id:session,route_id:'course-1',train_time:'18:00',started_at:'2026-12-14T01:00:00.000Z'},store)).status,200);
+    assert.equal((await createSession({visitor_id:visitor,session_id:session,route_id:'course-1',train_time:'18:00',arrival_mode:'bicycle',started_at:'2026-12-14T01:00:00.000Z'},store)).status,200);
+    assert.equal((await store.execute('SELECT arrival_mode FROM sessions WHERE session_id=?',[session])).rows[0].arrival_mode,'bicycle');
     const event={visitor_id:visitor,session_id:session,event_type:'spot_discovered',spot_id:'M01',question_spot_id:'M02',lat:35.4,lon:135.1,discovered_at:'2026-12-14T01:05:00.000Z'};
     const replays=await Promise.all([createEvent(event,store),createEvent(event,store)]);
     assert.deepEqual(replays.map(result=>result.status),[200,200]);
